@@ -1,35 +1,20 @@
-## Resubmission
+## Update
 
-This is a resubmission. Following the review of 0.3.1, I have:
-
-* Removed console output that could not be easily suppressed. What
-  `mask_survey()` and `reidentify()` do is now reported with `message()`, so
-  `suppressMessages()` silences it, as does their `quiet` argument.
-  `verify_report()`, `check_survey()` and `list_columns()` no longer print:
-  they return their results (data frames with a class), which have `print()`
-  methods. `cat()` is used only in these print methods and in the questions
-  of the guided mode, which runs only in interactive sessions.
-* Replaced the commented-out code in the examples with runnable examples;
-  the one that needs an internet connection is in `\donttest{}` and works
-  without a connection (it then reports that no timestamp was obtained).
-
-As 0.3.1 was not yet on CRAN, this version also includes new features:
-independent timestamps of the masking report (`timestamp = TRUE`, using
-public RFC 3161 timestamping services, to which only a SHA-256 fingerprint
-is sent), the new `verify_report()`, and masking of every sheet of 'Excel'
-files. The version number is now 0.3.2.
+This update fixes the test errors shown on the CRAN check page since haven
+2.6.1 was released (2026-12-19). surveyIDmasker called haven's internal SPSS
+writer, whose arguments changed in that release. It now uses haven's
+exported `write_sav()` only, so it no longer depends on haven's internals.
+Checked with haven 2.6.1 and 2.5.5.
 
 ## Test environments
 
-* local macOS (aarch64), R 4.5.1
+* local macOS (aarch64), R 4.5.1, with haven 2.6.1
 * GitHub Actions: Windows (release), macOS (release), Ubuntu (devel,
   release, oldrel-1)
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
-
-* This is a new submission.
+0 errors | 0 warnings | 0 notes
 
 ## Notes for the reviewers
 

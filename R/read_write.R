@@ -174,15 +174,41 @@ write_workbook <- function(sheets, path) {
 # Credamo uses question text as SPSS variable names, often with full-width
 # punctuation ("？", "，"). SPSS and readstat accept these names, but
 # haven::write_sav() refuses them, so in that case the data are written with
-# haven's own writer without the name check. Names and values are unchanged.
+# haven::write_sav() minus its check of the data (see unchecked_write_sav()).
+# Names and values are unchanged.
 write_sav_any <- function(data, path) {
   tryCatch(haven::write_sav(data, path), error = function(e) {
     if (!grepl("valid SPSS variable names", conditionMessage(e), fixed = TRUE)) stop(e)
-    adjust_tz <- utils::getFromNamespace("adjust_tz", "haven")
-    write_sav_ <- utils::getFromNamespace("write_sav_", "haven")
-    write_sav_(adjust_tz(data), normalizePath(path, mustWork = FALSE), compress = "byte")
+    if (anyDuplicated(tolower(names(data)))) stop(e)
+    unchecked_write_sav(e)(data, path)
   })
   invisible(path)
+}
+
+# The installed haven::write_sav(), with the line that checks the data
+# (check_sav() or, in older haven, validate_sav()) taken out. Working from
+# haven's own function, rather than calling its internal writer, keeps this in
+# step with whatever haven version is installed. If that line cannot be found,
+# the original error `e` is raised.
+unchecked_write_sav <- function(e) {
+  f <- haven::write_sav
+  checks <- c("check_sav", "validate_sav")
+  is_check <- function(x) is.call(x) && is.name(x[[1]]) && as.character(x[[1]]) %in% checks
+  found <- FALSE
+  b <- as.list(body(f))
+  for (i in seq_along(b)[-1]) {
+    x <- b[[i]]
+    if (is_check(x)) {
+      b[[i]] <- quote(data)
+      found <- TRUE
+    } else if (is.call(x) && identical(x[[1]], as.name("<-")) && is_check(x[[3]])) {
+      b[[i]][[3]] <- quote(data)
+      found <- TRUE
+    }
+  }
+  if (!found) stop(e)
+  body(f) <- as.call(b)
+  f
 }
 
 # Puts masked values back into a column, keeping the SPSS variable label.

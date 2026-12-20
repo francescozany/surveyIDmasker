@@ -1,3 +1,10 @@
+# surveyIDmasker 0.3.3
+
+* Works with haven 2.6.1. SPSS files whose variable names haven does not
+  accept on its own (such as Credamo's question-text names) are now written
+  with haven's public `write_sav()`, minus its name check, instead of with
+  haven's internal writer, whose arguments changed in haven 2.6.1.
+
 # surveyIDmasker 0.3.2
 
 * Console output follows CRAN's guidelines. What `mask_survey()` and
