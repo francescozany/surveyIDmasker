@@ -18,6 +18,14 @@ so repeat participants can still be spotted. Blank cells become `MSKblank`.
 
 ## Install
 
+From CRAN:
+
+```r
+install.packages("surveyIDmasker")
+```
+
+Or the development version from GitHub:
+
 ```r
 install.packages("remotes")
 remotes::install_github("francescozany/surveyIDmasker")
